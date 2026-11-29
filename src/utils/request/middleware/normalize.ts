@@ -17,7 +17,7 @@ function isApiResponse(value: unknown): value is ApiResponse<unknown> {
 export class Normalize extends OhNetMiddleware {
   readonly name = "normalize"
 
-  async leave(_adapter: OhNetAdapter, context: OhNetContext): Promise<void> {
+  override async leave(_adapter: OhNetAdapter, context: OhNetContext): Promise<void> {
     // 非业务错误 (传输层失败)
     if (context.error !== null)
       throw ApiError.from(context.error)

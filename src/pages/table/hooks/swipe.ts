@@ -1,5 +1,6 @@
-import type { ITouchEvent } from "@tarojs/components"
+import type { CommonEvent } from "@tarojs/components"
 import { useRef } from "react"
+import { touchEventOf } from "@/utils/touch"
 
 /** 触发距离 */
 const MIN_DISTANCE = 48
@@ -16,21 +17,21 @@ export interface UseSwipeOptions {
 
 /** 横向滑动 */
 export function useSwipe({ onPrev, onNext }: UseSwipeOptions): {
-  onTouchStart: (event: ITouchEvent) => void
-  onTouchEnd: (event: ITouchEvent) => void
+  onTouchStart: (event: CommonEvent) => void
+  onTouchEnd: (event: CommonEvent) => void
 } {
   const startRef = useRef<{ x: number, y: number } | null>(null)
 
-  function onTouchStart(event: ITouchEvent): void {
-    const touch = event.touches[0]
+  function onTouchStart(event: CommonEvent): void {
+    const touch = touchEventOf(event).touches[0]
 
     if (touch)
       startRef.current = { x: touch.clientX, y: touch.clientY }
   }
 
-  function onTouchEnd(event: ITouchEvent): void {
+  function onTouchEnd(event: CommonEvent): void {
     const origin = startRef.current
-    const touch = event.changedTouches[0]
+    const touch = touchEventOf(event).changedTouches[0]
     startRef.current = null
 
     if (!origin || !touch)

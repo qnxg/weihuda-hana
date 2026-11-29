@@ -1,3 +1,4 @@
+import type { ColumnValue } from "@/components/form/picker"
 import { DAY_NAMES } from "@/pages/table/model/course"
 
 /** 周几文本 */
@@ -31,12 +32,12 @@ export function timesOf(start: number, end: number): number[] {
 }
 
 /** 时分补零 */
-function pad(value: number): string {
+function pad(value: string | number): string {
   return String(value).padStart(2, "0")
 }
 
 /** 时间键, 形如 09:30 */
-export function clockOf(value: { hour: number, minute: number }): string {
+export function clockOf(value: ColumnValue): string {
   return `${pad(value.hour)}:${pad(value.minute)}`
 }
 
@@ -46,7 +47,7 @@ export function minutesOf(value: { hour: number, minute: number }): number {
 }
 
 /** 日期键, 形如 2026-11-24 */
-export function dateKeyOf(value: { year: number, month: number, day: number }): string {
+export function dateKeyOf(value: ColumnValue): string {
   return `${value.year}-${pad(value.month)}-${pad(value.day)}`
 }
 

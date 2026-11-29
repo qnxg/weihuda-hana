@@ -1,4 +1,5 @@
 import type { EndpointMeta } from "@contract/endpoint"
+import type { RouteHandler } from "@sapporta/honest"
 import type { AppRoute } from "@sapporta/rest-core"
 import type { HeaderReader, Result } from "@server/endpoint"
 import process from "node:process"
@@ -15,6 +16,9 @@ type Domain = keyof typeof contract
 
 /** 契约端点 */
 type MetaRoute = AppRoute & { meta: EndpointMeta }
+
+/** mock 处理器参数 */
+type MockArgs = Parameters<RouteHandler<MetaRoute>>[0]
 
 /** 纯类型契约没有 zod 校验, 请求体需要自己读 */
 async function readBody(c: { req: { json: <T>() => Promise<T> } }, endpoint: AppRoute, body: unknown): Promise<unknown> {
@@ -41,7 +45,7 @@ export function createMockApi() {
       const handler = handlers[name]
       const key = `${domain}.${name}`
 
-      api.register(key, endpoint, (async ({ c, request }) => {
+      api.register(key, endpoint, (async ({ c, request }: MockArgs) => {
         if (ENV.mockDelay > 0)
           await delay(ENV.mockDelay)
 
@@ -51,7 +55,9 @@ export function createMockApi() {
         if (denied)
           return denied
 
-        const body = await readBody(c, endpoint, request.body)
+        const body = await readBody(c, endpoint, "body" in request
+          ? request.body
+          : undefined)
         const result = handler({
           params: request.params,
           query: request.query,

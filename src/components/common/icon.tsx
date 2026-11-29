@@ -29,7 +29,7 @@ function colorOf(color: IconTint, theme: Theme, mode: Mode): string {
   if (color in ACCENT)
     return ACCENT[color as AccentColor][mode]
 
-  return PALETTE[color as IconColor][mode]
+  return PALETTE[color as Exclude<IconColor, "primary">][mode]
 }
 
 /** 图标 */

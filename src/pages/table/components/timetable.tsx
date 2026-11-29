@@ -1,4 +1,4 @@
-import type { ITouchEvent } from "@tarojs/components"
+import type { CommonEvent } from "@tarojs/components"
 import type { ReactNode } from "react"
 import type { MenuItem } from "@/components/modal/menu"
 import type { TimetableState } from "@/pages/table/hooks/timetable"
@@ -25,6 +25,7 @@ import { cn } from "@/utils/cn"
 import { navigateTo } from "@/utils/navigate"
 import { termKeyOf } from "@/utils/term"
 import { toast } from "@/utils/toast"
+import { touchEventOf } from "@/utils/touch"
 
 /** 行高, 与格子的 h-4r 一致 */
 const ROW = 64
@@ -138,8 +139,8 @@ function Grid({
 }>): ReactNode {
   const pointRef = useRef({ x: 0, y: 0 })
 
-  function remember(event: ITouchEvent): void {
-    const touch = event.touches[0]
+  function remember(event: CommonEvent): void {
+    const touch = touchEventOf(event).touches[0]
 
     if (touch)
       pointRef.current = { x: touch.clientX, y: touch.clientY }

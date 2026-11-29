@@ -26,6 +26,12 @@ store 位于 `src/stores/`, 只存放状态与设值函数, 不承载业务逻�
 
 学期, 周与展示模式属于课表页的数据状态, 不因其他页面需要跳转而提升为全局状态.
 
+## 类型
+
+TypeScript 开启 `strict`, 并额外开启 `noImplicitOverride`, `noImplicitReturns`, `noFallthroughCasesInSwitch`, `isolatedModules`, `verbatimModuleSyntax`. 不为单个文件放宽, 需要例外时在配置层评估.
+
+第三方类型检查关闭, 只检查自身代码. Taro 把 View 的触摸回调声明为 `CommonEventFunction`, 运行时仍是触摸事件, 触摸点经 `src/utils/touch.ts` 的 `touchEventOf` 取用.
+
 ## 页面与跳转
 
 所有跳转必须经由 `src/utils/navigate.ts` 的 `navigateTo`, 不得直接调用 Taro 的跳转接口. 页面路径统一登记在 `src/config/page.ts`, 代码中不得出现字面量路径.

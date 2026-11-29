@@ -1,4 +1,4 @@
-import type { ITouchEvent } from "@tarojs/components"
+import type { CommonEvent } from "@tarojs/components"
 import type { ReactNode } from "react"
 import { Text, View } from "@tarojs/components"
 import { Bell, House, Info, Plus, Settings, Trash2 } from "lucide-react-taro"
@@ -20,6 +20,7 @@ import { navigateBack } from "@/utils/navigate"
 import { sleep } from "@/utils/sleep"
 import { snackbar } from "@/utils/snackbar"
 import { toast } from "@/utils/toast"
+import { touchEventOf } from "@/utils/touch"
 
 /** 按钮的通用尺寸 */
 const buttonClass = "px-3 py-2 text-sm"
@@ -32,8 +33,8 @@ export default function CompDebug(): ReactNode {
   const [touch, setTouch] = useState({ x: 0, y: 0 })
   const [press, setPress] = useState<{ x: number, y: number } | null>(null)
 
-  function remember(event: ITouchEvent): void {
-    const point = event.touches[0]
+  function remember(event: CommonEvent): void {
+    const point = touchEventOf(event).touches[0]
 
     if (point)
       setTouch({ x: point.clientX, y: point.clientY })

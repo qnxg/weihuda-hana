@@ -12,7 +12,7 @@ const publicPaths = ["/auth/login", "/auth/refresh"]
 export class Auth extends OhNetMiddleware {
   readonly name = "auth"
 
-  async enter(_adapter: OhNetAdapter, context: OhNetContext): Promise<void> {
+  override async enter(_adapter: OhNetAdapter, context: OhNetContext): Promise<void> {
     if (publicPaths.some(path => context.request.url.endsWith(path)))
       return
 
@@ -21,7 +21,7 @@ export class Auth extends OhNetMiddleware {
       context.request.headers.set("Authorization", `Bearer ${token}`)
   }
 
-  async leave(_adapter: OhNetAdapter, context: OhNetContext, controls: OhNetMiddlewareLeaveControls): Promise<void> {
+  override async leave(_adapter: OhNetAdapter, context: OhNetContext, controls: OhNetMiddlewareLeaveControls): Promise<void> {
     const error = context.error
 
     if (!(error instanceof ApiError) || error.type !== BIZ_ERROR_TYPE)
