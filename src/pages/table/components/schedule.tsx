@@ -17,11 +17,11 @@ import { QUERY_KEY } from "@/config/query"
 import { queryClient, useMutation } from "@/hooks/query"
 import { DAY_NAMES } from "@/pages/table/model/course"
 import { SCHEDULE_NAME } from "@/pages/table/model/schedule"
-import { termKeyOf } from "@/pages/table/model/term"
 import { cn } from "@/utils/cn"
 import { dateOf } from "@/utils/date"
 import { handleError } from "@/utils/error"
 import { navigateTo } from "@/utils/navigate"
+import { termKeyOf } from "@/utils/term"
 import { toast } from "@/utils/toast"
 
 /** 来源标记 */

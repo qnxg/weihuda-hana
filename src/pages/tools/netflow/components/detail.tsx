@@ -4,15 +4,13 @@ import type { ColumnValue } from "@/components/form/picker"
 import { Text, View } from "@tarojs/components"
 import { od } from "@xtwis/ohday"
 import { useMemo, useState } from "react"
-import { api } from "@/apis"
 import Button from "@/components/common/button"
 import Card from "@/components/common/card"
 import Cell from "@/components/common/cell"
 import Scroll from "@/components/common/scroll"
 import { createDateColumns, Picker } from "@/components/form/picker"
 import Popup from "@/components/modal/popup"
-import { QUERY_KEY } from "@/config/query"
-import { useQuery } from "@/hooks/query"
+import { useSemester } from "@/hooks/semester"
 import { useNetflowDetail } from "@/pages/tools/netflow/hooks/detail"
 import { cn } from "@/utils/cn"
 
@@ -72,15 +70,10 @@ export default function Detail(): ReactNode {
     day: now.date,
   }))
 
-  const semester = useQuery({
-    queryKey: QUERY_KEY.semester.get,
-    queryFn: ({ signal }) => api.semester.get(signal),
-  })
+  const semester = useSemester()
 
   const min = useMemo(() => {
-    const start = (semester.data?.list ?? [])
-      .map(item => item.start)
-      .sort()[0]
+    const start = semester.terms[0]?.start
 
     if (!start)
       return undefined
@@ -88,7 +81,7 @@ export default function Detail(): ReactNode {
     const [year, month, day] = start.split("-").map(Number)
 
     return { year, month, day }
-  }, [semester.data])
+  }, [semester.terms])
 
   const columns = useMemo(() => createDateColumns({
     precision: mode === "month"

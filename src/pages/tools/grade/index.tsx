@@ -1,12 +1,10 @@
-import type { GradeItem, RankGetQueries, Term } from "@contract/routes"
+import type { GradeItem, RankGetQueries } from "@contract/routes"
 import type { ReactNode } from "react"
-import type { ColumnValue, PickerColumn } from "@/components/form/picker"
 import { Text, View } from "@tarojs/components"
 import { useMemo, useState } from "react"
 import { api } from "@/apis"
 import Button from "@/components/common/button"
 import Scroll from "@/components/common/scroll"
-import { Picker } from "@/components/form/picker"
 import Main from "@/components/layout/main"
 import Page from "@/components/layout/page"
 import Popup from "@/components/modal/popup"
@@ -14,7 +12,8 @@ import { PAGE } from "@/config/page"
 import { QUERY_KEY } from "@/config/query"
 import { useQuery } from "@/hooks/query"
 import { useRank } from "@/hooks/rank"
-import { SEMESTER_LABEL, termLabelOf } from "@/pages/table/model/term"
+import { useTermSelection } from "@/hooks/semester"
+import TermPicker from "@/pages/tools/components/term"
 import Detail from "@/pages/tools/grade/components/detail"
 import Row from "@/pages/tools/grade/components/row"
 import Summary from "@/pages/tools/grade/components/summary"
@@ -24,27 +23,9 @@ import { navigateTo } from "@/utils/navigate"
 
 /** 学业成绩 */
 export default function Grade(): ReactNode {
-  const semester = useQuery({
-    queryKey: QUERY_KEY.semester.get,
-    queryFn: ({ signal }) => api.semester.get(signal),
-  })
+  const selection = useTermSelection()
 
-  const terms = useMemo(() => {
-    return [
-      ...(semester.data?.list ?? []),
-    ].sort((a, b) => a.start.localeCompare(b.start))
-  }, [semester.data])
-
-  const years = useMemo(() => {
-    const unique = new Set(terms.map(item => item.year))
-
-    return [
-      ...unique,
-    ].sort((a, b) => b - a)
-  }, [terms])
-
-  const [termState, setTermState] = useState<Term | null>(null)
-  const term = termState ?? semester.data?.current ?? null
+  const term = selection.term
   const { list, loading, refreshing, refresh } = useGrade(term)
   const [selected, setSelected] = useState<GradeItem | null>(null)
 
@@ -76,65 +57,17 @@ export default function Grade(): ReactNode {
     enabled: selected !== null && selected.detailId !== null,
   })
 
-  const value: ColumnValue | null = term
-    ? {
-        year: term.year,
-        semester: term.semester,
-      }
-    : null
-  const columns: PickerColumn[] = [
-    {
-      key: "year",
-      label: "学年",
-      options: years.map(item => ({
-        label: `${item}`,
-        value: item,
-      })),
-    },
-    {
-      key: "semester",
-      label: "学期",
-      options: (current) => {
-        const year = Number(current.year)
-
-        return terms
-          .filter(item => item.year === year)
-          .map(item => ({
-            label: SEMESTER_LABEL[item.semester],
-            value: item.semester,
-          }))
-      },
-    },
-  ]
-
-  function selectTerm(next: ColumnValue | null): void {
-    if (!next)
-      return
-
-    const year = Number(next.year)
-    const target = terms.find(item => item.year === year && item.semester === next.semester)
-
-    if (target)
-      setTermState(target)
-  }
-
   return (
     <Page title="学业成绩">
       <Main>
         <View className="flex flex-col gap-2 pt-1r pb-2">
           <View className="flex items-center gap-2">
-            <Picker
+            <TermPicker
               className="flex-1"
-              triggerClassName="rounded-full py-1"
-              columns={columns}
-              value={value}
-              onChange={selectTerm}
-              formatValue={() => term
-                ? termLabelOf(term)
-                : ""}
-              title="选择学期"
-              placeholder="学期"
-              disabled={!term}
+              terms={selection.terms}
+              term={selection.term}
+              onChange={selection.selectTerm}
+              disabled={!selection.term}
             />
             <Button
               variant="ghost"

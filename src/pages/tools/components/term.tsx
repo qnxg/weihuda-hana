@@ -3,9 +3,11 @@ import type { ReactNode } from "react"
 import type { ColumnValue, PickerColumn } from "@/components/form/picker"
 import { useMemo } from "react"
 import { Picker } from "@/components/form/picker"
-import { SEMESTER_LABEL, termLabelOf } from "@/pages/table/model/term"
+import { SEMESTER_LABEL, termLabelOf, yearsOf } from "@/utils/term"
 
 export interface TermPickerProps {
+  /** 追加样式 */
+  className?: string
   /** 全部学期 */
   terms: TermInfo[]
   /** 当前学期 */
@@ -18,18 +20,13 @@ export interface TermPickerProps {
 
 /** 学年与学期两列选择器, 触发区展示为一个框 */
 export default function TermPicker({
+  className,
   terms,
   term,
   onChange,
   disabled = false,
 }: Readonly<TermPickerProps>): ReactNode {
-  const years = useMemo(() => {
-    const unique = new Set(terms.map(item => item.year))
-
-    return [
-      ...unique,
-    ].sort((a, b) => b - a)
-  }, [terms])
+  const years = useMemo(() => yearsOf(terms), [terms])
 
   const value: ColumnValue | null = term
     ? {
@@ -75,6 +72,7 @@ export default function TermPicker({
 
   return (
     <Picker
+      className={className}
       triggerClassName="rounded-full py-1"
       columns={columns}
       value={value}

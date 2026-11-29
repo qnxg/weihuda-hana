@@ -1,14 +1,12 @@
 import type { ReactNode } from "react"
 import type { ColumnValue, PickerColumn } from "@/components/form/picker"
 import { Text, View } from "@tarojs/components"
-import { useMemo, useState } from "react"
-import { api } from "@/apis"
+import { useState } from "react"
 import Scroll from "@/components/common/scroll"
 import { Picker } from "@/components/form/picker"
 import Main from "@/components/layout/main"
 import Page from "@/components/layout/page"
-import { QUERY_KEY } from "@/config/query"
-import { useQuery } from "@/hooks/query"
+import { useSemester } from "@/hooks/semester"
 import Eye from "@/pages/tools/physical-grade/components/eye"
 import Metrics from "@/pages/tools/physical-grade/components/metrics"
 import Summary from "@/pages/tools/physical-grade/components/summary"
@@ -16,21 +14,12 @@ import { usePhysicalGrade } from "@/pages/tools/physical-grade/hooks/grade"
 
 /** 体测成绩 */
 export default function PhysicalGrade(): ReactNode {
-  const semester = useQuery({
-    queryKey: QUERY_KEY.semester.get,
-    queryFn: ({ signal }) => api.semester.get(signal),
-  })
+  const semester = useSemester()
 
-  const years = useMemo(() => {
-    const unique = new Set((semester.data?.list ?? []).map(item => item.year))
-
-    return [
-      ...unique,
-    ].sort((a, b) => b - a)
-  }, [semester.data])
+  const years = semester.years
 
   const [yearState, setYearState] = useState<number | null>(null)
-  const year = yearState ?? semester.data?.current?.year ?? null
+  const year = yearState ?? semester.current?.year ?? null
   const { grade, loading, refreshing, refresh } = usePhysicalGrade(year)
 
   const value: ColumnValue | null = year === null

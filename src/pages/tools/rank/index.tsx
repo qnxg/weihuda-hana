@@ -4,27 +4,24 @@ import type { ColumnValue, PickerColumn } from "@/components/form/picker"
 import type { RankSemester, RankTime, Source } from "@/pages/tools/rank/model/rank"
 import { Text, View } from "@tarojs/components"
 import { useMemo, useState } from "react"
-import { api } from "@/apis"
 import Card from "@/components/common/card"
 import Scroll from "@/components/common/scroll"
 import { Picker } from "@/components/form/picker"
 import Main from "@/components/layout/main"
 import Page from "@/components/layout/page"
 import { QUERY_KEY } from "@/config/query"
-import { queryClient, useQuery } from "@/hooks/query"
+import { queryClient } from "@/hooks/query"
 import { useRank, useRankCa, useRankCaRefresh } from "@/hooks/rank"
-import { SEMESTER_LABEL } from "@/pages/table/model/term"
+import { useSemester } from "@/hooks/semester"
 import CaCard from "@/pages/tools/rank/components/ca-card"
 import Pills from "@/pages/tools/rank/components/pills"
 import Stats from "@/pages/tools/rank/components/stats"
 import { DATA_SOURCES, DISPLAYS, oneOf, RANGES, SCOPES, SEMESTERS, semestersOf, SOURCES } from "@/pages/tools/rank/model/rank"
+import { SEMESTER_LABEL } from "@/utils/term"
 
 /** 成绩排名 */
 export default function Rank(): ReactNode {
-  const semester = useQuery({
-    queryKey: QUERY_KEY.semester.get,
-    queryFn: ({ signal }) => api.semester.get(signal),
-  })
+  const semester = useSemester()
 
   const [source, setSource] = useState<Source>("jiaowu")
   const [time, setTime] = useState<RankTime>({ year: "all", semester: "all" })
@@ -33,13 +30,7 @@ export default function Rank(): ReactNode {
   const [display, setDisplay] = useState<RankDisplay>("max")
   const [refreshing, setRefreshing] = useState(false)
 
-  const years = useMemo(() => {
-    const unique = new Set((semester.data?.list ?? []).map(item => item.year))
-
-    return [
-      ...unique,
-    ].sort((a, b) => b - a)
-  }, [semester.data])
+  const years = semester.years
 
   const timeColumns: PickerColumn[] = [
     {
@@ -63,7 +54,7 @@ export default function Rank(): ReactNode {
           ]
         }
 
-        const available = semestersOf(semester.data?.list ?? [], Number(value.year))
+        const available = semestersOf(semester.terms, Number(value.year))
 
         return [
           { label: "全部学期", value: "all" },
@@ -134,7 +125,7 @@ export default function Rank(): ReactNode {
       }
     }
 
-    const available = semestersOf(semester.data?.list ?? [], Number(value.year))
+    const available = semestersOf(semester.terms, Number(value.year))
 
     if (value.semester !== "all" && !available.includes(value.semester as RankSemester)) {
       return {
@@ -210,7 +201,7 @@ export default function Rank(): ReactNode {
                     normalize={normalizeTime}
                     formatValue={formatTime}
                     title="选择时间范围"
-                    disabled={semester.isPending}
+                    disabled={semester.loading}
                   />
                 </View>
                 <Pills<RankRange> label="课程范围" value={range} options={RANGES} onChange={setRange} />

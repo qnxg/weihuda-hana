@@ -9,6 +9,7 @@ import Skeleton from "@/components/common/skeleton"
 import { PAGE } from "@/config/page"
 import { QUERY_KEY } from "@/config/query"
 import { useQuery } from "@/hooks/query"
+import { useSemester } from "@/hooks/semester"
 import Sign from "@/pages/home/components/greeting/sign"
 import { greetingOf, wishOf } from "@/pages/home/components/greeting/text"
 import { useAnnouncements } from "@/pages/home/hooks/announcement"
@@ -23,22 +24,19 @@ export default function Greeting(): ReactNode {
     queryKey: QUERY_KEY.auth.me,
     queryFn: ({ signal }) => api.auth.me(signal),
   })
-  const semester = useQuery({
-    queryKey: QUERY_KEY.semester.get,
-    queryFn: ({ signal }) => api.semester.get(signal),
-  })
+  const semester = useSemester()
   useRefreshable(QUERY_KEY.auth.me)
   useRefreshable(QUERY_KEY.semester.get)
 
   const now = nowOf()
-  const term = semester.data?.current
+  const term = semester.current ?? undefined
   const week = term
     ? weekOf(now, term)
     : null
   const today = useDayCourses(term, week, od(now).day)
   const announcement = useAnnouncements()
   const pending = me.isPending
-    || semester.isPending
+    || semester.loading
     || today.loading
     || announcement.loading
   const title = me.data

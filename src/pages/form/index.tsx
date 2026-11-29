@@ -9,10 +9,11 @@ import Main from "@/components/layout/main"
 import Page from "@/components/layout/page"
 import { QUERY_KEY } from "@/config/query"
 import { useQuery } from "@/hooks/query"
+import { useSemester } from "@/hooks/semester"
 import CourseForm from "@/pages/form/components/course"
 import TodoForm from "@/pages/form/components/todo"
-import { sameTerm, termLabelOf, termOfKey } from "@/pages/table/model/term"
 import { nowOf } from "@/utils/date"
+import { sameTerm, termLabelOf, termOfKey } from "@/utils/term"
 
 /** 表单类型 */
 type FormType = "course" | "todo"
@@ -39,21 +40,20 @@ export default function FormPage(): ReactNode {
     ? "todo"
     : "course"
 
-  const semester = useQuery({
-    queryKey: QUERY_KEY.semester.get,
-    queryFn: ({ signal }) => api.semester.get(signal),
-  })
+  const semester = useSemester()
+  const { terms, current } = semester
 
   const term = useMemo(() => {
     const key = termOfKey(params.term ?? "")
     const matched = key
-      ? semester.data?.list.find(item => sameTerm(item, key))
+      ? terms.find(item => sameTerm(item, key))
       : undefined
 
-    return matched ?? semester.data?.current ?? null
+    return matched ?? current
   }, [
     params.term,
-    semester.data,
+    terms,
+    current,
   ])
 
   const customizeId = type === "course"
@@ -113,7 +113,7 @@ export default function FormPage(): ReactNode {
     if (!term) {
       return (
         <Text className="py-8r text-center text-sm text-soft">
-          {semester.isPending
+          {semester.loading
             ? "加载中"
             : "无法获取学期"}
         </Text>

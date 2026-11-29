@@ -2,13 +2,11 @@ import type { ReactNode } from "react"
 import { Text, View } from "@tarojs/components"
 import { od } from "@xtwis/ohday"
 import { useState } from "react"
-import { api } from "@/apis"
 import Button from "@/components/common/button"
 import Card from "@/components/common/card"
 import Skeleton from "@/components/common/skeleton"
 import { PAGE } from "@/config/page"
-import { QUERY_KEY } from "@/config/query"
-import { useQuery } from "@/hooks/query"
+import { useSemester } from "@/hooks/semester"
 import Header from "@/pages/home/components/course/header"
 import Row from "@/pages/home/components/course/row"
 import { statusOf } from "@/pages/home/components/course/text"
@@ -62,22 +60,19 @@ function Notice({
 
 /** 课表 */
 export default function Course(): ReactNode {
-  const semester = useQuery({
-    queryKey: QUERY_KEY.semester.get,
-    queryFn: ({ signal }) => api.semester.get(signal),
-  })
+  const semester = useSemester()
 
   const [tomorrow, setTomorrow] = useState(false)
 
   const now = nowOf()
   const date = addDays(now, tomorrow ? 1 : 0)
-  const term = semester.data?.current
+  const term = semester.current ?? undefined
   const week = term
     ? weekOf(date, term)
     : null
   const { list, loading } = useDayCourses(term, week, od(date).day)
 
-  const pending = semester.isPending || loading
+  const pending = semester.loading || loading
   const finished = list.length > 0 && list.every(item => statusOf(item, date, now) === "ended")
 
   const notice = list.length === 0

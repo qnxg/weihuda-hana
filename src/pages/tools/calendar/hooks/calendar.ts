@@ -1,8 +1,8 @@
 import type { Calendar, Phase, PhaseRange, WeekRow } from "@/pages/tools/calendar/model/calendar"
 import { useMemo, useState } from "react"
-import { api } from "@/apis"
 import { QUERY_KEY } from "@/config/query"
-import { queryClient, useQuery } from "@/hooks/query"
+import { queryClient } from "@/hooks/query"
+import { useSemester } from "@/hooks/semester"
 import {
   calendarOf,
   defaultPhaseOf,
@@ -10,6 +10,7 @@ import {
   weeksOf,
 } from "@/pages/tools/calendar/model/calendar"
 import { nowOf } from "@/utils/date"
+import { yearsOf } from "@/utils/term"
 
 export interface CalendarState {
   /** 当前学年校历 */
@@ -39,31 +40,20 @@ export interface CalendarState {
 /** 校历状态 */
 export function useCalendar(): CalendarState {
   const now = nowOf()
-  const semester = useQuery({
-    queryKey: QUERY_KEY.semester.get,
-    queryFn: ({ signal }) => api.semester.get(signal),
-  })
+  const semester = useSemester()
 
   const [yearState, setYearState] = useState<number | null>(null)
   const [phaseState, setPhaseState] = useState<Phase | null>(null)
   const [refreshing, setRefreshing] = useState(false)
 
   const terms = useMemo(() => {
-    return (semester.data?.list ?? [])
-      .filter(item => item.semester !== "winter")
-      .sort((a, b) => a.start.localeCompare(b.start))
-  }, [semester.data])
+    return semester.terms.filter(item => item.semester !== "winter")
+  }, [semester.terms])
 
-  const years = useMemo(() => {
-    const unique = new Set(terms.map(item => item.year))
+  const years = useMemo(() => yearsOf(terms), [terms])
 
-    return [
-      ...unique,
-    ].sort((a, b) => b - a)
-  }, [terms])
-
-  const year = yearState ?? defaultYearOf(terms, semester.data?.current)
-  const phase = phaseState ?? defaultPhaseOf(terms, semester.data?.current)
+  const year = yearState ?? defaultYearOf(terms, semester.current)
+  const phase = phaseState ?? defaultPhaseOf(terms, semester.current)
   const calendar = useMemo(() => year === null
     ? null
     : calendarOf(semester.data?.list ?? [], year), [semester.data, year])
@@ -95,7 +85,7 @@ export function useCalendar(): CalendarState {
     phase,
     phaseRange,
     weeks,
-    loading: semester.isPending,
+    loading: semester.loading,
     refreshing,
     selectYear,
     selectPhase,

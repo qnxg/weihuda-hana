@@ -20,9 +20,9 @@ import { useExtra } from "@/pages/table/hooks/extra"
 import { useSchedule } from "@/pages/table/hooks/schedule"
 import { useTimetable } from "@/pages/table/hooks/timetable"
 import { SCHEDULE_KINDS, SCHEDULE_NAME } from "@/pages/table/model/schedule"
-import { termKeyOf, termLabelOf } from "@/pages/table/model/term"
 import { useTableStore } from "@/stores/table"
 import { navigateTo } from "@/utils/navigate"
+import { termKeyOf, termLabelOf } from "@/utils/term"
 
 /** 视图标签 */
 interface ViewTab {

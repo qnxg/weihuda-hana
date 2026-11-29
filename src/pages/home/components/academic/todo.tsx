@@ -1,15 +1,13 @@
 import type { ReactNode } from "react"
 import { Text, View } from "@tarojs/components"
 import { ChevronRight } from "lucide-react-taro"
-import { api } from "@/apis"
 import Card from "@/components/common/card"
 import Icon from "@/components/common/icon"
 import Skeleton from "@/components/common/skeleton"
 import { ENTRY_TINT } from "@/config/entry"
 import { PAGE } from "@/config/page"
-import { QUERY_KEY } from "@/config/query"
 import { BADGE_BG } from "@/config/theme"
-import { useQuery } from "@/hooks/query"
+import { useSemester } from "@/hooks/semester"
 import EntryRow from "@/pages/home/components/academic/entry"
 import { entriesOf, recentOf } from "@/pages/home/components/academic/text"
 import { useExam } from "@/pages/home/hooks/exam"
@@ -32,12 +30,9 @@ function RowSkeleton(): ReactNode {
 
 /** 待办, 近期考试与自定义待办 */
 export default function Todo(): ReactNode {
-  const semester = useQuery({
-    queryKey: QUERY_KEY.semester.get,
-    queryFn: ({ signal }) => api.semester.get(signal),
-  })
+  const semester = useSemester()
 
-  const term = semester.data?.current
+  const term = semester.current ?? undefined
   const { list: exams, loading: examLoading } = useExam(term)
   const { list: todos, loading: todoLoading } = useTodo(term)
   const loading = examLoading || todoLoading
@@ -57,7 +52,7 @@ export default function Todo(): ReactNode {
         </View>
       </View>
       <View className="flex flex-col gap-2">
-        {loading || semester.isPending
+        {loading || semester.loading
           ? (
               <>
                 <RowSkeleton />

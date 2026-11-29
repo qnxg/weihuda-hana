@@ -4,14 +4,12 @@ import type { ColumnValue } from "@/components/form/picker"
 import { Text, View } from "@tarojs/components"
 import { od } from "@xtwis/ohday"
 import { useMemo, useState } from "react"
-import { api } from "@/apis"
 import Scroll from "@/components/common/scroll"
 import { createDateColumns, Picker } from "@/components/form/picker"
 import Main from "@/components/layout/main"
 import Page from "@/components/layout/page"
 import Popup from "@/components/modal/popup"
-import { QUERY_KEY } from "@/config/query"
-import { useQuery } from "@/hooks/query"
+import { useSemester } from "@/hooks/semester"
 import Balance from "@/pages/tools/card/components/balance"
 import Detail from "@/pages/tools/card/components/detail"
 import Row from "@/pages/tools/card/components/row"
@@ -28,15 +26,10 @@ export default function Card(): ReactNode {
   const groups = useMemo(() => groupsOf(data?.records ?? []), [data])
   const [selected, setSelected] = useState<CardRecordItem | null>(null)
 
-  const semester = useQuery({
-    queryKey: QUERY_KEY.semester.get,
-    queryFn: ({ signal }) => api.semester.get(signal),
-  })
+  const semester = useSemester()
 
   const min = useMemo(() => {
-    const start = (semester.data?.list ?? [])
-      .map(item => item.start)
-      .sort()[0]
+    const start = semester.terms[0]?.start
 
     if (!start)
       return undefined
@@ -44,7 +37,7 @@ export default function Card(): ReactNode {
     const [year, month] = start.split("-").map(Number)
 
     return { year, month }
-  }, [semester.data])
+  }, [semester.terms])
 
   const columns = useMemo(() => createDateColumns({
     precision: "month",

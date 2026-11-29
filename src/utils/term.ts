@@ -1,4 +1,4 @@
-import type { Semester, Term } from "@contract/routes"
+import type { Semester, Term, TermInfo } from "@contract/routes"
 
 /** 学期名 */
 export const SEMESTER_LABEL = {
@@ -32,4 +32,18 @@ export function termLabelOf(term: Term): string {
 /** 是否同一学期 */
 export function sameTerm(a: Term, b: Term): boolean {
   return a.year === b.year && a.semester === b.semester
+}
+
+/** 按开始日期升序 */
+export function sortTerms(terms: readonly TermInfo[]): TermInfo[] {
+  return [
+    ...terms,
+  ].sort((a, b) => a.start.localeCompare(b.start))
+}
+
+/** 学年去重, 从新到旧 */
+export function yearsOf(terms: readonly TermInfo[]): number[] {
+  return [
+    ...new Set(terms.map(item => item.year)),
+  ].sort((a, b) => b - a)
 }

@@ -21,9 +21,9 @@ import { QUERY_KEY } from "@/config/query"
 import { queryClient } from "@/hooks/query"
 import { useSwipe } from "@/pages/table/hooks/swipe"
 import { DAY_NAMES, periodTextOf, timeTextOf, TINT, weeksTextOf } from "@/pages/table/model/course"
-import { termKeyOf } from "@/pages/table/model/term"
 import { cn } from "@/utils/cn"
 import { navigateTo } from "@/utils/navigate"
+import { termKeyOf } from "@/utils/term"
 import { toast } from "@/utils/toast"
 
 /** 行高, 与格子的 h-4r 一致 */

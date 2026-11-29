@@ -5,9 +5,10 @@ import { useMemo, useState } from "react"
 import { api } from "@/apis"
 import { QUERY_KEY } from "@/config/query"
 import { queryClient, useQuery } from "@/hooks/query"
+import { useTermSelection } from "@/hooks/semester"
 import { blocksOf, clustersOf } from "@/pages/table/model/course"
-import { sameTerm } from "@/pages/table/model/term"
 import { addDays, nowOf, weekOf } from "@/utils/date"
+import { sameTerm } from "@/utils/term"
 import { toast } from "@/utils/toast"
 
 /** 展示模式 */
@@ -50,26 +51,18 @@ export interface TimetableState {
 
 /** 课表状态 */
 export function useTimetable(): TimetableState {
-  const semester = useQuery({
-    queryKey: QUERY_KEY.semester.get,
-    queryFn: ({ signal }) => api.semester.get(signal),
-  })
+  const selection = useTermSelection()
 
-  const [termState, setTermState] = useState<TermInfo | null>(null)
   const [weekState, setWeekState] = useState<number | null>(null)
   const [mode, setMode] = useState<TimetableMode>("current")
   const [refreshing, setRefreshing] = useState(false)
 
-  const term = termState ?? semester.data?.current ?? null
+  const term = selection.term
   const week = weekState ?? (term
     ? weekOf(nowOf(), term) ?? 1
     : 1)
 
-  const terms = useMemo(() => {
-    return [
-      ...(semester.data?.list ?? []),
-    ].sort((a, b) => a.start.localeCompare(b.start))
-  }, [semester.data])
+  const terms = selection.terms
 
   const key = useMemo(() => QUERY_KEY.course.list(term ?? undefined), [term])
 
@@ -102,9 +95,9 @@ export function useTimetable(): TimetableState {
   const today = nowOf()
 
   function selectTerm(next: TermInfo): void {
-    setTermState(next)
+    selection.selectTerm(next)
 
-    const current = semester.data?.current
+    const current = selection.current
     setWeekState(current && sameTerm(current, next)
       ? weekOf(nowOf(), next) ?? 1
       : 1)
@@ -134,7 +127,7 @@ export function useTimetable(): TimetableState {
       return
     }
 
-    setTermState(previous)
+    selection.selectTerm(previous)
     setWeekState(previous.weeks)
   }
 
@@ -155,7 +148,7 @@ export function useTimetable(): TimetableState {
       return
     }
 
-    setTermState(following)
+    selection.selectTerm(following)
     setWeekState(1)
   }
 
@@ -176,7 +169,7 @@ export function useTimetable(): TimetableState {
     weekDates,
     clusters,
     count: visible.length,
-    loading: semester.isPending || courses.isLoading,
+    loading: selection.loading || courses.isLoading,
     refreshing,
     selectTerm,
     selectWeek,
